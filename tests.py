@@ -70,14 +70,19 @@ class TestBooksCollector:
 
         assert books == ['Дюна']
 
-    def test_get_books_genre_returns_dict(self):
+    def test_get_books_genre_returns_right_dict(self):
         collector = BooksCollector()
 
         collector.add_new_book('Дюна')
+        collector.add_new_book('Оно')
+        collector.set_book_genre('Дюна', 'Фантастика')
+        collector.set_book_genre('Оно', 'Ужасы')
+        
+        expected_books = {
+            'Дюна': 'Фантастика',
+            'Оно': 'Ужасы'}
 
-        books = collector.get_books_genre()
-
-        assert isinstance(books, dict)
+        assert collector.get_books_genre() == expected_books
 
     def test_get_books_for_children_excludes_age_rating(self):
         collector = BooksCollector()
@@ -128,3 +133,18 @@ class TestBooksCollector:
         collector.add_book_in_favorites('Дюна')
 
         assert collector.get_list_of_favorites_books() == ['Дюна']
+    
+    def test_get_book_genre_returns_correct_genre(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.set_book_genre('Дюна', 'Фантастика')
+
+        assert collector.get_book_genre('Дюна') == 'Фантастика'
+
+    def test_get_book_genre_for_book_without_genre_returns_empty_string(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+
+        assert collector.get_book_genre('Дюна') == ''
