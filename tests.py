@@ -1,3 +1,4 @@
+import pytest
 from main import BooksCollector
 
 # класс TestBooksCollector объединяет набор тестов, которыми мы покрываем наше приложение BooksCollector
@@ -17,8 +18,133 @@ class TestBooksCollector:
         collector.add_new_book('Что делать, если ваш кот хочет вас убить')
 
         # проверяем, что добавилось именно две
-        # словарь books_rating, который нам возвращает метод get_books_rating, имеет длину 2
-        assert len(collector.get_books_rating()) == 2
+        # словарь books_rating(books_genre?), который нам возвращает метод get_books_rating(get_books_genre?), имеет длину 2
+        assert len(collector.get_books_genre()) == 2
 
     # напиши свои тесты ниже
     # чтобы тесты были независимыми в каждом из них создавай отдельный экземпляр класса BooksCollector()
+
+    def test_add_new_book_add_book_success(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Властелин Колец')
+
+        assert 'Властелин Колец' in collector.get_books_genre()
+        assert collector.get_book_genre('Властелин Колец') == ''
+
+    def test_add_new_book_does_not_add_duplicate(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Гарри Поттер')
+        collector.add_new_book('Гарри Поттер')
+
+        assert len(collector.get_books_genre()) == 1
+
+    def test_add_new_book_name_more_than_40_symbols_not_added(self):
+        collector = BooksCollector()
+
+        long_name = 'А' * 46
+        collector.add_new_book(long_name)
+
+        assert long_name not in collector.get_books_genre()
+
+    @pytest.mark.parametrize('genre', ['Фантастика', 'Комедии'])
+    def test_set_book_genre_valid_genre(self, genre):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.set_book_genre('Дюна', genre)
+
+        assert collector.get_book_genre('Дюна') == genre
+
+    def test_get_books_with_specific_genre(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_new_book('Оно')
+
+        collector.set_book_genre('Дюна', 'Фантастика')
+        collector.set_book_genre('Оно', 'Ужасы')
+
+        books = collector.get_books_with_specific_genre('Фантастика')
+
+        assert books == ['Дюна']
+
+    def test_get_books_genre_returns_right_dict(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_new_book('Оно')
+        collector.set_book_genre('Дюна', 'Фантастика')
+        collector.set_book_genre('Оно', 'Ужасы')
+        
+        expected_books = {
+            'Дюна': 'Фантастика',
+            'Оно': 'Ужасы'}
+
+        assert collector.get_books_genre() == expected_books
+
+    def test_get_books_for_children_excludes_age_rating(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_new_book('Оно')
+
+        collector.set_book_genre('Дюна', 'Фантастика')
+        collector.set_book_genre('Оно', 'Ужасы')
+
+        children_books = collector.get_books_for_children()
+
+        assert 'Дюна' in children_books
+        assert 'Оно' not in children_books
+
+    def test_add_book_in_favorites_add_success(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_book_in_favorites('Дюна')
+
+        assert 'Дюна' in collector.get_list_of_favorites_books()
+
+    def test_add_book_in_favorites_not_add_duplicate(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+
+        collector.add_book_in_favorites('Дюна')
+        collector.add_book_in_favorites('Дюна')
+
+        assert collector.get_list_of_favorites_books().count('Дюна') == 1
+
+    def test_delete_book_from_favorites(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_book_in_favorites('Дюна')
+
+        collector.delete_book_from_favorites('Дюна')
+
+        assert 'Дюна' not in collector.get_list_of_favorites_books()
+
+    def test_get_list_of_favorites_books_returns_list(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.add_book_in_favorites('Дюна')
+
+        assert collector.get_list_of_favorites_books() == ['Дюна']
+    
+    def test_get_book_genre_returns_correct_genre(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+        collector.set_book_genre('Дюна', 'Фантастика')
+
+        assert collector.get_book_genre('Дюна') == 'Фантастика'
+
+    def test_get_book_genre_for_book_without_genre_returns_empty_string(self):
+        collector = BooksCollector()
+
+        collector.add_new_book('Дюна')
+
+        assert collector.get_book_genre('Дюна') == ''
